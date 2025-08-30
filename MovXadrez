@@ -1,0 +1,242 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
+
+#define TAMANHO_TABULEIRO 8
+
+// Função para imprimir o tabuleiro
+void imprimirTabuleiro(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int posX, int posY) {
+    printf("\n  a b c d e f g h\n");
+    for (int i = 0; i < TAMANHO_TABULEIRO; i++) {
+        printf("%d ", 8 - i);
+        for (int j = 0; j < TAMANHO_TABULEIRO; j++) {
+            if (i == posX && j == posY) {
+                printf("X ");
+            } else if (tabuleiro[i][j] == 1) {
+                printf("* ");
+            } else {
+                printf(". ");
+            }
+        }
+        printf("%d\n", 8 - i);
+    }
+    printf("  a b c d e f g h\n\n");
+}
+
+// Função para limpar o tabuleiro
+void limparTabuleiro(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO]) {
+    for (int i = 0; i < TAMANHO_TABULEIRO; i++) {
+        for (int j = 0; j < TAMANHO_TABULEIRO; j++) {
+            tabuleiro[i][j] = 0;
+        }
+    }
+}
+
+// Movimento da Torre (usando for)
+void moverTorre(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int x, int y) {
+    printf("Movimentos possíveis da Torre na posição %c%d:\n", 'a' + y, 8 - x);
+    
+    // Movimento na horizontal (esquerda e direita)
+    for (int i = 0; i < TAMANHO_TABULEIRO; i++) {
+        if (i != y) {
+            tabuleiro[x][i] = 1;
+        }
+    }
+    
+    // Movimento na vertical (cima e baixo)
+    for (int i = 0; i < TAMANHO_TABULEIRO; i++) {
+        if (i != x) {
+            tabuleiro[i][y] = 1;
+        }
+    }
+}
+
+// Movimento do Bispo (usando while)
+void moverBispo(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int x, int y) {
+    printf("Movimentos possíveis do Bispo na posição %c%d:\n", 'a' + y, 8 - x);
+    
+    int i = x, j = y;
+    
+    // Diagonal superior esquerda
+    while (i > 0 && j > 0) {
+        i--; j--;
+        tabuleiro[i][j] = 1;
+    }
+    
+    i = x; j = y;
+    // Diagonal superior direita
+    while (i > 0 && j < TAMANHO_TABULEIRO - 1) {
+        i--; j++;
+        tabuleiro[i][j] = 1;
+    }
+    
+    i = x; j = y;
+    // Diagonal inferior esquerda
+    while (i < TAMANHO_TABULEIRO - 1 && j > 0) {
+        i++; j--;
+        tabuleiro[i][j] = 1;
+    }
+    
+    i = x; j = y;
+    // Diagonal inferior direita
+    while (i < TAMANHO_TABULEIRO - 1 && j < TAMANHO_TABULEIRO - 1) {
+        i++; j++;
+        tabuleiro[i][j] = 1;
+    }
+}
+
+// Movimento da Rainha (combina Torre e Bispo)
+void moverRainha(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int x, int y) {
+    printf("Movimentos possíveis da Rainha na posição %c%d:\n", 'a' + y, 8 - x);
+    
+    // Movimentos da Torre
+    for (int i = 0; i < TAMANHO_TABULEIRO; i++) {
+        if (i != y) tabuleiro[x][i] = 1;
+    }
+    for (int i = 0; i < TAMANHO_TABULEIRO; i++) {
+        if (i != x) tabuleiro[i][y] = 1;
+    }
+    
+    // Movimentos do Bispo
+    int i = x, j = y;
+    
+    // Diagonal superior esquerda
+    while (i > 0 && j > 0) {
+        i--; j--;
+        tabuleiro[i][j] = 1;
+    }
+    
+    i = x; j = y;
+    // Diagonal superior direita
+    while (i > 0 && j < TAMANHO_TABULEIRO - 1) {
+        i--; j++;
+        tabuleiro[i][j] = 1;
+    }
+    
+    i = x; j = y;
+    // Diagonal inferior esquerda
+    while (i < TAMANHO_TABULEIRO - 1 && j > 0) {
+        i++; j--;
+        tabuleiro[i][j] = 1;
+    }
+    
+    i = x; j = y;
+    // Diagonal inferior direita
+    while (i < TAMANHO_TABULEIRO - 1 && j < TAMANHO_TABULEIRO - 1) {
+        i++; j++;
+        tabuleiro[i][j] = 1;
+    }
+}
+
+// Movimento do Cavalo (usando loops aninhados)
+void moverCavalo(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int x, int y) {
+    printf("Movimentos possíveis do Cavalo na posição %c%d:\n", 'a' + y, 8 - x);
+    
+    // Todos os possíveis movimentos em L
+    int movimentos[8][2] = {
+        {-2, -1}, {-2, 1}, {-1, -2}, {-1, 2},
+        {1, -2}, {1, 2}, {2, -1}, {2, 1}
+    };
+    
+    for (int i = 0; i < 8; i++) {
+        int novoX = x + movimentos[i][0];
+        int novoY = y + movimentos[i][1];
+        
+        // Verifica se o movimento é válido (dentro do tabuleiro)
+        if (novoX >= 0 && novoX < TAMANHO_TABULEIRO && 
+            novoY >= 0 && novoY < TAMANHO_TABULEIRO) {
+            tabuleiro[novoX][novoY] = 1;
+        }
+    }
+}
+
+// Função recursiva para demonstrar conceito de recursividade
+void movimentoRecursivo(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int x, int y, int passos) {
+    if (passos <= 0) return;
+    
+    // Marca a posição atual
+    tabuleiro[x][y] = 1;
+    
+    // Movimentos possíveis (simplificado para demonstração)
+    int movimentos[4][2] = {{0,1}, {1,0}, {0,-1}, {-1,0}};
+    
+    for (int i = 0; i < 4; i++) {
+        int novoX = x + movimentos[i][0];
+        int novoY = y + movimentos[i][1];
+        
+        if (novoX >= 0 && novoX < TAMANHO_TABULEIRO && 
+            novoY >= 0 && novoY < TAMANHO_TABULEIRO) {
+            movimentoRecursivo(tabuleiro, novoX, novoY, passos - 1);
+        }
+    }
+}
+
+int main() {
+    int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO];
+    int opcao, x, y;
+    char coluna;
+    
+    printf("=== SIMULADOR DE MOVIMENTOS DE XADREZ ===\n");
+    printf("Bem-vindo ao simulador de movimentos de xadrez!\n");
+    
+    do {
+        printf("\nEscolha uma peça para simular:\n");
+        printf("1. Torre\n");
+        printf("2. Bispo\n");
+        printf("3. Rainha\n");
+        printf("4. Cavalo\n");
+        printf("5. Demonstração Recursiva\n");
+        printf("0. Sair\n");
+        printf("Opção: ");
+        scanf("%d", &opcao);
+        
+        if (opcao == 0) break;
+        
+        if (opcao >= 1 && opcao <= 5) {
+            printf("Digite a posição (ex: e4): ");
+            scanf(" %c%d", &coluna, &y);
+            
+            // Converter entrada para coordenadas da matriz
+            x = 8 - y;
+            y = coluna - 'a';
+            
+            if (x < 0 || x >= TAMANHO_TABULEIRO || y < 0 || y >= TAMANHO_TABULEIRO) {
+                printf("Posição inválida! Tente novamente.\n");
+                continue;
+            }
+            
+            limparTabuleiro(tabuleiro);
+            
+            switch(opcao) {
+                case 1:
+                    moverTorre(tabuleiro, x, y);
+                    break;
+                case 2:
+                    moverBispo(tabuleiro, x, y);
+                    break;
+                case 3:
+                    moverRainha(tabuleiro, x, y);
+                    break;
+                case 4:
+                    moverCavalo(tabuleiro, x, y);
+                    break;
+                case 5:
+                    printf("Demonstração de movimento recursivo a partir de %c%d:\n", coluna, 8 - x);
+                    movimentoRecursivo(tabuleiro, x, y, 3);
+                    break;
+            }
+            
+            imprimirTabuleiro(tabuleiro, x, y);
+            printf("Legenda:\n");
+            printf("X - Posição inicial da peça\n");
+            printf("* - Movimentos possíveis\n");
+            printf(". - Casas vazias\n");
+        } else {
+            printf("Opção inválida! Tente novamente.\n");
+        }
+        
+    } while (opcao != 0);
+    
+    printf("Obrigado por usar o simulador de xadrez!\n");
+    return 0;
+}
